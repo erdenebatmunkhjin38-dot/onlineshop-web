@@ -22,7 +22,12 @@ export function numberParam(value: string | string[] | undefined): number | unde
 *	Нэвтэрсний дараа буцах хаяг. Зөвхөн өөрийн сайтын зам (`/...`) зөвшөөрнө: 
 *	`?next=https://evil.com` гэх мэт гадаад руу шилжүүлэх (open redirect) халдлагаас сэргийлнэ. 
  */ 
-export function safeNext(next: string | undefined | null): string | undefined { 
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return undefined; 
-  return next; 
+export function safeNext(next: string | undefined | null): string | undefined {
+  if (!next?.startsWith("/")) return undefined;
+  // Мөрийн эхлэлийг шалгах нь хангалтгүй: browser "/<tab>/evil.com", "/\evil.com", "/..//evil.com"-ийг
+  // хувиргаад "//evil.com" болгодог. Тиймээс browser шиг задалж, ҮР ДҮНГ нь шалгана.
+  const base = "http://internal.invalid";
+  const url = new URL(next, base);
+  if (url.origin !== base || url.pathname.startsWith("//")) return undefined;
+  return url.pathname + url.search + url.hash;
 } 

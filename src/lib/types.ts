@@ -84,6 +84,8 @@ export type ProductQuery = {
   maxPrice?: number;
   /** Зөвхөн нөөцтэй бараа. Backend дэмждэггүй тул searchProducts дотор шүүнэ */
   inStock?: boolean;
+  /** Админ: зөвхөн хасагдсан бараа. Backend дэмждэггүй тул adminSearchProducts дотор шүүнэ */
+  onlyInactive?: boolean;
   page?: number;
   size?: number;
   sort?: string;
@@ -91,19 +93,37 @@ export type ProductQuery = {
 
 // ---------- Сагс ----------
 
-/** Одоогоор зөвхөн толгойд хэрэглэдэг талбар. Бусдыг backend-ийн CartResponse-оос нэмнэ. */
+export type CartItem = {
+  productId: number;
+  productName: string;
+  imageUrl: string | null;
+  unitPrice: number;
+  quantity: number;
+  subtotal: number;
+  stockQuantity: number;
+  /** false бол худалдаанаас хасагдсан эсвэл нөөц хүрэлцэхгүй */
+  available: boolean;
+};
+
 export type Cart = {
+  items: CartItem[];
   totalQuantity: number;
+  totalAmount: number;
+  /** Бүх бараа захиалах боломжтой эсэх */
+  checkoutReady: boolean;
 };
 
 // ---------- Захиалга ----------
 
-export type OrderStatus =
-  | "PENDING"
-  | "PAID"
-  | "SHIPPED"
-  | "DELIVERED"
-  | "CANCELLED";
+export const ORDER_STATUSES = [
+  "PENDING",
+  "PAID",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export type OrderItem = {
   productId: number;
